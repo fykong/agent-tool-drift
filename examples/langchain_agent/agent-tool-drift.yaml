@@ -1,0 +1,8 @@
+python:
+  enabled: false
+manifests:
+  enabled: false
+openapi:
+  enabled: false
+langchain:
+  enabled: true
