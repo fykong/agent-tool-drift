@@ -395,9 +395,10 @@ Local `$ref` entries are resolved for parameters, request bodies, responses, and
 nested schemas under the same document.
 
 Path-level and operation-level parameters are merged using OpenAPI override
-semantics. The scanner prefers JSON-like content types, including vendor media
-types such as `application/vnd.api+json`, and recognizes quoted or unquoted 2xx
-success response statuses.
+semantics. Parameters may define schemas directly or through one media type
+under `content`. The scanner prefers JSON-like content types, including vendor
+media types such as `application/vnd.api+json`, and recognizes quoted or
+unquoted 2xx success response statuses.
 When parameters from different locations share the same name, the scanner
 disambiguates them with location prefixes such as `path_id` and `query_id`.
 If a parameter already occupies `body`, the request body is exposed as

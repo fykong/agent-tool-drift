@@ -294,3 +294,121 @@ paths:
     assert properties["body"]["type"] == "string"
     assert properties["request_body"]["type"] == "object"
     assert tool.input_schema["required"] == ["body", "request_body"]
+
+
+def test_openapi_reads_parameter_schema_from_content(tmp_path: Path) -> None:
+    (tmp_path / "openapi.yaml").write_text(
+        """
+openapi: 3.1.0
+info:
+  title: Content Parameter API
+  version: 1.0.0
+paths:
+  /search:
+    get:
+      operationId: search_records
+      parameters:
+        - name: filter
+          in: query
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                required:
+                  - status
+      responses:
+        "200":
+          description: Search response
+""".lstrip(),
+        encoding="utf-8",
+    )
+
+    snapshot = scan_project(tmp_path)
+    tool = next(tool for tool in snapshot.tools if tool.name == "search_records")
+    filter_schema = tool.input_schema["properties"]["filter"]
+
+    assert filter_schema["type"] == "object"
+    assert filter_schema["properties"]["status"]["type"] == "string"
+    assert filter_schema["required"] == ["status"]
+    assert filter_schema["metadata"]["in"] == "query"
+    assert tool.input_schema["required"] == ["filter"]
+
+
+def test_openapi_31_social_api_keeps_nested_paths_and_query_params(tmp_path: Path) -> None:
+    (tmp_path / "openapi.yaml").write_text(
+        """
+openapi: 3.1.0
+info:
+  title: Xquik-like Social API
+  version: 1.0.0
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: x-api-key
+paths:
+  /api/v1/x/tweets/search:
+    get:
+      operationId: searchTweets
+      summary: Search tweets.
+      security:
+        - apiKey: []
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Search response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        text:
+                          type: string
+  /api/v1/x/tweets/{tweet_id}:
+    parameters:
+      - name: tweet_id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getTweet
+      responses:
+        "200":
+          description: Tweet response
+""".lstrip(),
+        encoding="utf-8",
+    )
+
+    snapshot = scan_project(tmp_path)
+    search = next(tool for tool in snapshot.tools if tool.name == "searchTweets")
+    detail = next(tool for tool in snapshot.tools if tool.name == "getTweet")
+
+    assert search.version == "1.0.0"
+    assert search.metadata["path"] == "/api/v1/x/tweets/search"
+    assert search.input_schema["required"] == ["query"]
+    assert search.input_schema["properties"]["query"]["metadata"]["in"] == "query"
+    assert search.output_schema["properties"]["data"]["type"] == "array"
+    assert detail.input_schema["properties"]["tweet_id"]["metadata"]["in"] == "path"
