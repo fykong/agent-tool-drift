@@ -337,7 +337,7 @@ ticket_summary_tool = StructuredTool.from_function(
 
 每个 operation 会变成一个工具。优先使用 `operationId` 作为工具名，否则根据 HTTP method 和 path 生成名称。同一个文档内的本地 `$ref` 会在参数、request body、response 和嵌套 schema 中解析。
 
-path 级参数和 operation 级参数会按 OpenAPI 覆盖语义合并。content 会优先选择 JSON 类型，包括 `application/vnd.api+json` 这类 vendor JSON media type。response 会识别带引号或不带引号的 2xx 成功状态码。
+path 级参数和 operation 级参数会按 OpenAPI 覆盖语义合并。参数既可以直接使用 `schema`，也可以通过 `content` 中的单一 media type 定义。content 会优先选择 JSON 类型，包括 `application/vnd.api+json` 这类 vendor JSON media type。response 会识别带引号或不带引号的 2xx 成功状态码。
 如果不同位置的参数重名，扫描器会加上位置前缀来区分，比如 `path_id` 和 `query_id`。如果已经存在名为 `body` 的参数，request body 会暴露为 `request_body`。
 
 ## MCP Stdio 检测

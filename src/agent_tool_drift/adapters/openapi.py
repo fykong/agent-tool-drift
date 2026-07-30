@@ -132,6 +132,8 @@ def _openapi_input_schema(route_item: Mapping[str, Any], operation: Mapping[str,
 
     for (_location, name), parameter in parameters_by_key.items():
         schema = resolver.resolve_schema(parameter.get("schema"))
+        if not schema:
+            schema = _content_schema(parameter, resolver)
         property_name = _parameter_property_name(_location, name, name_counts)
         properties[property_name] = schema
         properties[property_name].setdefault("metadata", {})["in"] = parameter.get("in")
